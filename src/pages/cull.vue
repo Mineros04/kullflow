@@ -7,7 +7,7 @@ import { debug, error } from "@tauri-apps/plugin-log";
 import { onKeyStroke } from "@vueuse/core";
 
 import { useToast } from "@/lib/toast";
-import type { ImageVote } from "@/lib/types";
+import { ImageAction } from "@/lib/types";
 
 const { createToast } = useToast();
 
@@ -26,7 +26,7 @@ function onImageError() {
   error(`Failed to load image at index ${imageIdx.value}`);
 }
 
-async function voteImage(action: ImageVote) {
+async function voteImage(action: ImageAction) {
   try {
     await invoke("vote_image", { index: imageIdx.value, action });
     debug(`Voted "${action}" on image at index ${imageIdx.value}`);
@@ -40,7 +40,7 @@ async function voteImage(action: ImageVote) {
 
 onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
   e.preventDefault();
-  const action = e.key === "ArrowUp" ? "keep" : "delete";
+  const action = e.key === "ArrowUp" ? ImageAction.Keep : ImageAction.Delete;
 
   await voteImage(action);
 });
@@ -82,13 +82,13 @@ onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
     <div class="bg-base-100/20 flex gap-2 rounded-full p-4 backdrop-blur-md">
       <button
         class="btn btn-circle btn-success btn-lg ring-success ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
-        @click="voteImage('keep')"
+        @click="voteImage(ImageAction.Keep)"
       >
         <icon icon="mdi:arrow-up-bold" class="text-2xl" />
       </button>
       <button
         class="btn btn-circle btn-error btn-lg ring-error ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
-        @click="voteImage('delete')"
+        @click="voteImage(ImageAction.Delete)"
       >
         <icon icon="mdi:arrow-down-bold" class="text-2xl" />
       </button>
