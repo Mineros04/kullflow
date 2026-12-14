@@ -21,3 +21,9 @@ KullFlow is a simple image culler / remover built in Tauri. Use it to quickly it
 ## AI Disclaimer
 
 This project is mostly written by hand, though LLMs seldom write some code too. The icon of the app has been AI generated, since I don't have any incentive to pay a designer, as this is a project meant mainly for personal use. The rest of the assets are human-made.
+
+## License
+
+Copyright (C) 2026 Adam Jaroš
+
+KullFlow is free software, licensed under the GNU General Public License v3.0 or later. See [LICENSE](./LICENSE) for the full text.
