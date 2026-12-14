@@ -1,2 +1,8 @@
 allowBuilds:
   esbuild: true
+
+# Stay on TypeScript 6 (7.x is the Go-based rewrite); `pnpm update --latest` and
+# `pnpm outdated` skip it, while the "~6.0.x" range in package.json caps `pnpm update`.
+updateConfig:
+  ignoreDependencies:
+    - typescript
