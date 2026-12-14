@@ -12,7 +12,7 @@ export interface Toast {
   id: number;
   message: string;
   type: ToastType;
-  timeout: NodeJS.Timeout;
+  timeout: ReturnType<typeof setTimeout>;
 }
 
 const toasts = ref<Toast[]>([]);
@@ -40,7 +40,7 @@ export function useToast() {
 
   const destroyToast = (id: number) => {
     const idx = toasts.value.findIndex(t => t.id === id);
-    toasts.value[idx].timeout.close();
+    clearTimeout(toasts.value[idx].timeout);
     toasts.value.splice(idx, 1);
   };
 
