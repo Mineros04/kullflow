@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::{path::Path, sync::Mutex};
+use std::{path::PathBuf, sync::Mutex};
 use tauri::{
     Manager, Runtime,
     http::{Request, Response, StatusCode}
@@ -30,11 +30,16 @@ pub struct ImageInfo {
     pub status: CullState
 }
 
+/// The currently opened directory and its images.
+struct Session {
+    dir: PathBuf,
+    images: Vec<ImageInfo>
+}
+
 struct AppState {
-    // TODO: Consider using RWMutexes instead (we write once and read a lot).
-    img_count: Mutex<usize>,
-    images: Mutex<Vec<ImageInfo>>,
-    img_dir: Mutex<String>
+    /// Replaced as a whole whenever a new directory is chosen, so the directory
+    /// and its images are always read consistently. `None` until then.
+    session: Mutex<Option<Session>>
 }
 
 fn generate_image_response<R: Runtime>(
@@ -56,16 +61,17 @@ fn generate_image_response<R: Runtime>(
     let state = app.state::<AppState>();
 
     let (path, basename) = {
-        let images = state.images.lock().unwrap();
-        let Some(image) = images.get(index) else {
+        let session = state.session.lock().unwrap();
+        let Some((dir, image)) =
+            session.as_ref().and_then(|s| Some((&s.dir, s.images.get(index)?)))
+        else {
             return Response::builder()
                 .status(StatusCode::NOT_FOUND)
                 .header("Cache-Control", "no-store")
                 .body(b"Image index out of bounds".to_vec())
                 .unwrap();
         };
-        let dir = state.img_dir.lock().unwrap();
-        (Path::new(&*dir).join(&image.basename), image.basename.clone())
+        (dir.join(&image.basename), image.basename.clone())
     };
 
     match std::fs::read(&path) {
@@ -105,10 +111,8 @@ fn generate_image_response<R: Runtime>(
 }
 
 #[tauri::command]
-fn init_images<R: Runtime>(app: tauri::AppHandle<R>, dir_str: &str) -> Result<usize, String> {
-    let dir_path = Path::new(dir_str);
-
-    let mut entries = std::fs::read_dir(&dir_path).map_err(|e| {
+fn init_images<R: Runtime>(app: tauri::AppHandle<R>, dir: PathBuf) -> Result<usize, String> {
+    let mut entries = std::fs::read_dir(&dir).map_err(|e| {
         error!("Failed to read directory: {e}");
         e.to_string()
     })?;
@@ -138,9 +142,7 @@ fn init_images<R: Runtime>(app: tauri::AppHandle<R>, dir_str: &str) -> Result<us
 
     let state = app.state::<AppState>();
     let images_len = images.len();
-    *state.img_count.lock().unwrap() = images_len;
-    *state.images.lock().unwrap() = images;
-    *state.img_dir.lock().unwrap() = dir_str.to_string();
+    *state.session.lock().unwrap() = Some(Session { dir, images });
 
     info!("Initialized app state with {images_len} images");
 
@@ -154,9 +156,9 @@ fn vote_image<R: Runtime>(
     action: VoteAction
 ) -> Result<(), String> {
     let state = app.state::<AppState>();
-    let mut images = state.images.lock().unwrap();
+    let mut session = state.session.lock().unwrap();
 
-    if let Some(image) = images.get_mut(index) {
+    if let Some(image) = session.as_mut().and_then(|s| s.images.get_mut(index)) {
         image.status = match action {
             VoteAction::Keep => CullState::Keep,
             VoteAction::Delete => CullState::Delete
@@ -190,11 +192,7 @@ pub fn run() {
             generate_image_response(app, request)
         })
         .setup(|app| {
-            app.manage(AppState {
-                img_count: Mutex::new(0),
-                images: Mutex::new(Vec::new()),
-                img_dir: Mutex::new("".into())
-            });
+            app.manage(AppState { session: Mutex::new(None) });
 
             Ok(())
         })

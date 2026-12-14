@@ -20,7 +20,7 @@ async function selectDirectory() {
   }
 
   // Directory provided, pass it to backend to parse and prepare state.
-  const imageCount = (await invoke("init_images", { dirStr: dir })) as number;
+  const imageCount = (await invoke("init_images", { dir })) as number;
   router.push({
     path: "/cull",
     state: { imageCount }
