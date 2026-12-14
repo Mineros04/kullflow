@@ -1,5 +1,3 @@
-/** biome-ignore-all lint/complexity/noBannedTypes: false positive */
-/** biome-ignore-all lint/suspicious/noExplicitAny: any is allowed */
 /// <reference types="vite/client" />
 
 declare module "*.vue" {
