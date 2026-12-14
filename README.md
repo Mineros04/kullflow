@@ -17,3 +17,7 @@ KullFlow is a simple image culler / remover built in Tauri. Use it to quickly it
 
 <img src="./.github/screenshot-home.jpg">
 <img src="./.github/screenshot-culler.jpg">
+
+## AI Disclaimer
+
+This project is mostly written by hand, though LLMs seldom write some code too. The icon of the app has been AI generated, since I don't have any incentive to pay a designer, as this is a project meant mainly for personal use. The rest of the assets are human-made.
