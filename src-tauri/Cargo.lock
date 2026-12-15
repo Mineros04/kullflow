@@ -33,6 +33,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "alphanumeric-sort"
+version = "1.5.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a97de3ad85c4425a2c267a5e91adbe49f9f14e650bd9c78e96b6bc00e5f6673a"
+
+[[package]]
 name = "android_log-sys"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1555,6 +1561,7 @@ dependencies = [
 name = "kullflow"
 version = "0.1.0"
 dependencies = [
+ "alphanumeric-sort",
  "mime",
  "mime_guess",
  "serde",

@@ -2,7 +2,8 @@ use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::Mutex};
 use tauri::{
     Manager, Runtime,
-    http::{Request, Response, StatusCode}
+    http::{Request, Response, StatusCode},
+    image::Image
 };
 use tauri_plugin_log::{
     RotationStrategy, Target, TargetKind,
@@ -139,6 +140,18 @@ fn init_images<R: Runtime>(app: tauri::AppHandle<R>, dir: PathBuf) -> Result<usi
             images.push(ImageInfo { basename: name.to_owned(), status: CullState::Pending });
         }
     }
+
+    // Sort images; compare them for case-insensitive differences, if indeterminate (equal), compare basenames as is.
+    // Lowercase all names once, to avoid re-lowercasing, and consequently cluttering memory.
+    let mut lowercase_names: Vec<(String, ImageInfo)> =
+        images.into_iter().map(|img| (img.basename.to_lowercase(), img)).collect();
+
+    lowercase_names.sort_by(|(lc_a, a), (lc_b, b)| {
+        alphanumeric_sort::compare_str(lc_a, lc_b)
+            .then_with(|| alphanumeric_sort::compare_str(&a.basename, &b.basename))
+    });
+
+    let images: Vec<ImageInfo> = lowercase_names.into_iter().map(|(_, img)| img).collect();
 
     let state = app.state::<AppState>();
     let images_len = images.len();
