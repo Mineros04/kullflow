@@ -7,7 +7,7 @@ Ordered by what to tackle first. Finish the core culling loop before polish, and
 - [x] `tauri.conf.json`: `beforeDevCommand` / `beforeBuildCommand` still call `npm run …`. Switch them to `pnpm` to match the package manager change.
 - [x] `init_images`: sort `images` by filename (natural sort if possible). `read_dir` order is platform-dependent, so the order you cull in currently differs between OSes.
 - [x] `index.vue`: wrap `invoke("init_images")` in `try/catch` and show an error toast. Right now a failure is an unhandled rejection. Also remove the leftover `console.log`.
-- [ ] `toast.ts`: `destroyToast` calls `splice(-1, 1)` when the id isn't found, which removes the wrong toast. Guard `idx === -1`. Also, `Date.now()` ids collide when two toasts are created in the same millisecond, so use an incrementing counter.
+- [x] `toast.ts`: `destroyToast` calls `splice(-1, 1)` when the id isn't found, which removes the wrong toast. Guard `idx === -1`. Also, `Date.now()` ids collide when two toasts are created in the same millisecond, so use an incrementing counter.
 
 ## 2. Complete the core culling loop
 
