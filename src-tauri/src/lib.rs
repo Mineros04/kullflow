@@ -2,8 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::Mutex};
 use tauri::{
     Manager, Runtime,
-    http::{Request, Response, StatusCode},
-    image::Image
+    http::{Request, Response, StatusCode}
 };
 use tauri_plugin_log::{
     RotationStrategy, Target, TargetKind,
