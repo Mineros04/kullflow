@@ -4,8 +4,11 @@ import { useRouter } from "vue-router";
 import { Icon } from "@iconify/vue";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
+import { useToast } from "@/lib/toast";
+import { debug } from "@tauri-apps/plugin-log";
 
 const router = useRouter();
+const { createToast } = useToast();
 
 async function selectDirectory() {
   const dir = await open({
@@ -14,13 +17,28 @@ async function selectDirectory() {
     title: "Select a Directory to Cull"
   });
 
-  if (dir == null) {
-    console.log("dir open cancelled");
+  if (dir === null) {
+    debug("dir open cancelled");
     return;
   }
 
   // Directory provided, pass it to backend to parse and prepare state.
-  const imageCount = (await invoke("init_images", { dir })) as number;
+  let imageCount;
+  try {
+    imageCount = await invoke<number>("init_images", { dir });
+  } catch {
+    createToast({ message: "Failed to open directory.", type: "error" });
+    return;
+  }
+
+  if (imageCount === 0) {
+    createToast({
+      message: "No images found in the selected directory.",
+      type: "info"
+    });
+    return;
+  }
+
   router.push({
     path: "/cull",
     state: { imageCount }
