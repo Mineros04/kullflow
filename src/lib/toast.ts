@@ -16,6 +16,7 @@ export interface Toast {
 }
 
 const toasts = ref<Toast[]>([]);
+let nextId = 0;
 
 export function useToast() {
   const createToast = ({
@@ -27,7 +28,7 @@ export function useToast() {
       return;
     }
 
-    const id = Date.now();
+    const id = nextId++;
     const timeout = setTimeout(() => destroyToast(id), duration);
 
     toasts.value.push({
