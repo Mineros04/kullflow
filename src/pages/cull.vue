@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 
 import { Icon } from "@iconify/vue";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
@@ -13,7 +13,13 @@ const { createToast } = useToast();
 
 const imageCount = (history.state.imageCount as number) ?? 0;
 const helpModal = useTemplateRef("helpModal");
+
 const imageIdx = ref(0);
+watch(imageIdx, () => {
+  imageLoading.value = true;
+  imageFailed.value = false;
+});
+
 const imageLoading = ref(true);
 const imageFailed = ref(false);
 const imageUrl = computed(() =>
@@ -33,9 +39,6 @@ async function voteImage(action: ImageAction) {
 
     if (imageIdx.value < imageCount - 1) {
       imageIdx.value++;
-
-      imageLoading.value = true;
-      imageFailed.value = false;
     }
   } catch (err) {
     error(
