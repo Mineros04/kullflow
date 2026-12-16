@@ -42,7 +42,7 @@ export function useToast() {
   const destroyToast = (id: number) => {
     const idx = toasts.value.findIndex(t => t.id === id);
 
-    if (id !== -1) {
+    if (idx !== -1) {
       clearTimeout(toasts.value[idx].timeout);
       toasts.value.splice(idx, 1);
     }
