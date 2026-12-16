@@ -53,7 +53,7 @@ fn generate_image_response<R: Runtime>(
             return Response::builder()
                 .status(StatusCode::BAD_REQUEST)
                 .header("Access-Control-Allow-Origin", "*")
-                .body("Invalid image index".as_bytes().to_vec())
+                .body(b"Invalid image index".to_vec())
                 .unwrap();
         }
     };
