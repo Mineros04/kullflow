@@ -30,6 +30,10 @@ async function voteImage(action: ImageAction) {
   try {
     await invoke("vote_image", { index: imageIdx.value, action });
     debug(`Voted "${action}" on image at index ${imageIdx.value}`);
+
+    if (imageIdx.value < imageCount - 1) {
+      imageIdx.value++;
+    }
   } catch (err) {
     error(
       `Failed to cast "${action}" vote for image ${imageIdx.value}: ${err}`
