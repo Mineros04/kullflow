@@ -60,6 +60,10 @@ async function voteImage(action: ImageAction) {
 onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
   e.preventDefault();
 
+  if (helpModal.value?.open) {
+    return;
+  }
+
   if (e.repeat) {
     return;
   }
@@ -67,6 +71,33 @@ onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
   const action = e.key === "ArrowUp" ? ImageAction.Keep : ImageAction.Delete;
   await voteImage(action);
 });
+
+onKeyStroke(["ArrowLeft", "ArrowRight"], e => {
+  e.preventDefault();
+
+  if (helpModal.value?.open) {
+    return;
+  }
+
+  if (e.key === "ArrowLeft") {
+    showPrev();
+  } else {
+    showNext();
+  }
+});
+
+// Block navigation when a vote is being cast.
+function showPrev() {
+  if (allowVote.value && imageIdx.value > 0) {
+    imageIdx.value--;
+  }
+}
+
+function showNext() {
+  if (allowVote.value && imageIdx.value < imageCount - 1) {
+    imageIdx.value++;
+  }
+}
 </script>
 
 <template>
@@ -101,17 +132,40 @@ onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
   </div>
 
   <!-- Actions dock -->
-  <div class="fixed bottom-2 left-1/2 -translate-x-1/2">
-    <div class="bg-base-100/20 flex gap-2 rounded-full p-4 backdrop-blur-md">
+  <div class="fixed bottom-8 left-8" v-if="imageCount > 0">
+    <div
+      class="bg-base-100/20 d-pad-grid grid rounded-full p-4 backdrop-blur-md"
+    >
       <button
-        class="btn btn-circle btn-success btn-lg ring-success ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
+        class="btn btn-circle btn-success btn-lg d-pad-up ring-success ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
         @click="voteImage(ImageAction.Keep)"
+        aria-label="Keep"
       >
         <icon icon="mdi:arrow-up-bold" class="text-2xl" />
       </button>
+
       <button
-        class="btn btn-circle btn-error btn-lg ring-error ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
+        class="btn btn-circle btn-lg d-pad-left bg-base-content/15 hover:bg-base-content/25 border-base-content/20 ring-base-content ring-offset-base-100 border ring-0 focus:ring-2 focus:ring-offset-2"
+        @click="showPrev"
+        :disabled="imageIdx === 0"
+        aria-label="Show previous image"
+      >
+        <icon icon="mdi:arrow-left-bold" class="text-2xl" />
+      </button>
+
+      <button
+        class="btn btn-circle btn-lg d-pad-right bg-base-content/15 hover:bg-base-content/25 border-base-content/20 ring-base-content ring-offset-base-100 border ring-0 focus:ring-2 focus:ring-offset-2"
+        @click="showNext"
+        :disabled="imageIdx >= imageCount - 1"
+        aria-label="Show next image"
+      >
+        <icon icon="mdi:arrow-right-bold" class="text-2xl" />
+      </button>
+
+      <button
+        class="btn btn-circle btn-error btn-lg d-pad-down ring-error ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
         @click="voteImage(ImageAction.Delete)"
+        aria-label="Delete"
       >
         <icon icon="mdi:arrow-down-bold" class="text-2xl" />
       </button>
@@ -157,11 +211,25 @@ onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
       <div class="flex flex-col gap-4">
         <h4 class="text-lg font-bold">Keyboard shortcuts</h4>
         <ul>
-          <li><kbd class="kbd">ArrowUp</kbd> &ndash; keep current image</li>
-          <li><kbd class="kbd">ArrowDown</kbd> &ndash; delete current image</li>
+          <li>
+            <kbd class="kbd"><icon icon="mdi:arrow-up-bold" /></kbd>
+            &ndash; keep current image
+          </li>
+          <li>
+            <kbd class="kbd"><icon icon="mdi:arrow-down-bold" /></kbd>
+            &ndash; delete current image
+          </li>
+          <li>
+            <kbd class="kbd"><icon icon="mdi:arrow-left-bold" /></kbd>
+            &ndash; go to previous image
+          </li>
+          <li>
+            <kbd class="kbd"><icon icon="mdi:arrow-right-bold" /></kbd>
+            &ndash; go to next image
+          </li>
         </ul>
         <p>Alternatively, you can use the buttons in the navigation dock.</p>
-        <p>
+        <p class="text-base-content/60 text-sm">
           Click outside this dialog or press <kbd class="kbd">Esc</kbd> to
           close.
         </p>

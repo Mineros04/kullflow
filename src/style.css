@@ -24,3 +24,24 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-glow-card);
 }
+
+@layer components {
+  .d-pad-grid {
+    grid-template-areas:
+      ".    up    ."
+      "left .     right"
+      ".    down  .";
+  }
+  .d-pad-up {
+    grid-area: up;
+  }
+  .d-pad-left {
+    grid-area: left;
+  }
+  .d-pad-right {
+    grid-area: right;
+  }
+  .d-pad-down {
+    grid-area: down;
+  }
+}
