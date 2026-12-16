@@ -26,6 +26,8 @@ const imageUrl = computed(() =>
   convertFileSrc(String(imageIdx.value), "image")
 );
 
+const allowVote = ref(true);
+
 function onImageError() {
   imageLoading.value = false;
   imageFailed.value = true;
@@ -33,6 +35,11 @@ function onImageError() {
 }
 
 async function voteImage(action: ImageAction) {
+  if (!allowVote.value) {
+    return;
+  }
+  allowVote.value = false;
+
   try {
     await invoke("vote_image", { index: imageIdx.value, action });
     debug(`Voted "${action}" on image at index ${imageIdx.value}`);
@@ -45,13 +52,19 @@ async function voteImage(action: ImageAction) {
       `Failed to cast "${action}" vote for image ${imageIdx.value}: ${err}`
     );
     createToast({ message: "Failed to vote for image.", type: "error" });
+  } finally {
+    allowVote.value = true;
   }
 }
 
 onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
   e.preventDefault();
-  const action = e.key === "ArrowUp" ? ImageAction.Keep : ImageAction.Delete;
 
+  if (e.repeat) {
+    return;
+  }
+
+  const action = e.key === "ArrowUp" ? ImageAction.Keep : ImageAction.Delete;
   await voteImage(action);
 });
 </script>
