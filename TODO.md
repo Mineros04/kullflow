@@ -15,7 +15,7 @@ Ordered by what to tackle first. Finish the core culling loop before polish, and
 - [x] Reset `imageLoading = true` / `imageFailed = false` when `imageIdx` changes. Without this the spinner and error state carry over to the next image.
 - [x] Ignore votes while one is in flight, so holding an arrow key can't skip or double-vote.
 - [x] Add prev/next navigation without voting (← / →), and update the help modal.
-- [ ] Show progress, e.g. `12 / 240` with keep/delete counts.
+- [x] Show progress, e.g. `12 / 240` with keep/delete counts.
 - [ ] Undo the last vote (e.g. `Ctrl+Z` / `Backspace`): step back and reset to `Pending`.
 - [ ] Get the session from the backend with a `get_session` command (dir, images, statuses) rather than `history.state.imageCount`. History state is lost on reload/HMR and only carries the count.
 

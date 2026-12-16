@@ -28,6 +28,14 @@ const imageUrl = computed(() =>
 
 const allowVote = ref(true);
 
+const votes = ref<(ImageAction | null)[]>(Array(imageCount).fill(null));
+const keepCount = computed(
+  () => votes.value.filter(v => v === ImageAction.Keep).length
+);
+const deleteCount = computed(
+  () => votes.value.filter(v => v === ImageAction.Delete).length
+);
+
 function onImageError() {
   imageLoading.value = false;
   imageFailed.value = true;
@@ -43,6 +51,8 @@ async function voteImage(action: ImageAction) {
   try {
     await invoke("vote_image", { index: imageIdx.value, action });
     debug(`Voted "${action}" on image at index ${imageIdx.value}`);
+
+    votes.value[imageIdx.value] = action;
 
     if (imageIdx.value < imageCount - 1) {
       imageIdx.value++;
@@ -130,6 +140,35 @@ function showNext() {
     </template>
     <p v-else>No images found in this directory.</p>
   </div>
+
+  <output
+    v-if="imageCount > 0"
+    class="bg-base-100/70 border-base-content/10 fixed top-4 left-4 flex items-center gap-3 rounded-full border px-4 py-2 text-sm font-medium tabular-nums shadow-lg backdrop-blur-md"
+  >
+    <span>
+      {{ imageIdx + 1 }}
+      <span class="text-base-content/60">/ {{ imageCount }}</span>
+    </span>
+
+    <span class="bg-base-content/20 h-4 w-px" aria-hidden="true"></span>
+
+    <span class="flex items-center gap-1">
+      <icon
+        icon="mdi:arrow-up-bold"
+        class="text-success text-xl"
+        aria-hidden="true"
+      />
+      {{ keepCount }}<span class="sr-only"> kept</span>
+    </span>
+    <span class="flex items-center gap-1">
+      <icon
+        icon="mdi:arrow-down-bold"
+        class="text-error text-xl"
+        aria-hidden="true"
+      />
+      {{ deleteCount }}<span class="sr-only"> marked for deletion</span>
+    </span>
+  </output>
 
   <!-- Actions dock -->
   <div class="fixed bottom-8 left-8" v-if="imageCount > 0">
