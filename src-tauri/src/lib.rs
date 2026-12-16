@@ -17,13 +17,6 @@ pub enum CullState {
     Delete
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum VoteAction {
-    Keep,
-    Delete
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImageInfo {
     pub basename: String,
@@ -162,19 +155,16 @@ fn init_images<R: Runtime>(app: tauri::AppHandle<R>, dir: PathBuf) -> Result<usi
 }
 
 #[tauri::command]
-fn vote_image<R: Runtime>(
+fn set_image_status<R: Runtime>(
     app: tauri::AppHandle<R>,
     index: usize,
-    action: VoteAction
+    status: CullState
 ) -> Result<(), String> {
     let state = app.state::<AppState>();
     let mut session = state.session.lock().unwrap();
 
     if let Some(image) = session.as_mut().and_then(|s| s.images.get_mut(index)) {
-        image.status = match action {
-            VoteAction::Keep => CullState::Keep,
-            VoteAction::Delete => CullState::Delete
-        };
+        image.status = status;
     } else {
         return Err("Image index out of bounds".into());
     }
@@ -208,7 +198,7 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![init_images, vote_image])
+        .invoke_handler(tauri::generate_handler![init_images, set_image_status])
         .run(tauri::generate_context!())
     {
         error!("Failed to start KullFlow: {e}");

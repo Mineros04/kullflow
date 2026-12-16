@@ -7,7 +7,7 @@ import { debug, error } from "@tauri-apps/plugin-log";
 import { onKeyStroke } from "@vueuse/core";
 
 import { useToast } from "@/lib/toast";
-import { ImageAction } from "@/lib/types";
+import { CullState } from "@/lib/types";
 
 const { createToast } = useToast();
 
@@ -28,12 +28,12 @@ const imageUrl = computed(() =>
 
 const allowVote = ref(true);
 
-const votes = ref<(ImageAction | null)[]>(Array(imageCount).fill(null));
+const votes = ref<CullState[]>(Array(imageCount).fill(CullState.Pending));
 const keepCount = computed(
-  () => votes.value.filter(v => v === ImageAction.Keep).length
+  () => votes.value.filter(v => v === CullState.Keep).length
 );
 const deleteCount = computed(
-  () => votes.value.filter(v => v === ImageAction.Delete).length
+  () => votes.value.filter(v => v === CullState.Delete).length
 );
 
 function onImageError() {
@@ -42,25 +42,23 @@ function onImageError() {
   error(`Failed to load image at index ${imageIdx.value}`);
 }
 
-async function voteImage(action: ImageAction) {
+async function voteImage(status: CullState) {
   if (!allowVote.value) {
     return;
   }
   allowVote.value = false;
 
   try {
-    await invoke("vote_image", { index: imageIdx.value, action });
-    debug(`Voted "${action}" on image at index ${imageIdx.value}`);
+    await invoke("set_image_status", { index: imageIdx.value, status });
+    debug(`Set image ${imageIdx.value} to "${status}"`);
 
-    votes.value[imageIdx.value] = action;
+    votes.value[imageIdx.value] = status;
 
     if (imageIdx.value < imageCount - 1) {
       imageIdx.value++;
     }
   } catch (err) {
-    error(
-      `Failed to cast "${action}" vote for image ${imageIdx.value}: ${err}`
-    );
+    error(`Failed to set image ${imageIdx.value} to "${status}": ${err}`);
     createToast({ message: "Failed to vote for image.", type: "error" });
   } finally {
     allowVote.value = true;
@@ -78,8 +76,8 @@ onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
     return;
   }
 
-  const action = e.key === "ArrowUp" ? ImageAction.Keep : ImageAction.Delete;
-  await voteImage(action);
+  const status = e.key === "ArrowUp" ? CullState.Keep : CullState.Delete;
+  await voteImage(status);
 });
 
 onKeyStroke(["ArrowLeft", "ArrowRight"], e => {
@@ -177,7 +175,7 @@ function showNext() {
     >
       <button
         class="btn btn-circle btn-success btn-lg d-pad-up ring-success ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
-        @click="voteImage(ImageAction.Keep)"
+        @click="voteImage(CullState.Keep)"
         aria-label="Keep"
       >
         <icon icon="mdi:arrow-up-bold" class="text-2xl" />
@@ -203,7 +201,7 @@ function showNext() {
 
       <button
         class="btn btn-circle btn-error btn-lg d-pad-down ring-error ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
-        @click="voteImage(ImageAction.Delete)"
+        @click="voteImage(CullState.Delete)"
         aria-label="Delete"
       >
         <icon icon="mdi:arrow-down-bold" class="text-2xl" />
