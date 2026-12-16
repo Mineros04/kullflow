@@ -12,7 +12,7 @@ Ordered by what to tackle first. Finish the core culling loop before polish, and
 ## 2. Complete the core culling loop
 
 - [x] Advance `imageIdx` after a successful vote. Currently the vote is saved, but the same image stays on screen.
-- [ ] Reset `imageLoading = true` / `imageFailed = false` when `imageIdx` changes. Without this the spinner and error state carry over to the next image.
+- [x] Reset `imageLoading = true` / `imageFailed = false` when `imageIdx` changes. Without this the spinner and error state carry over to the next image.
 - [ ] Ignore votes while one is in flight, so holding an arrow key can't skip or double-vote.
 - [ ] Add prev/next navigation without voting (← / →), and update the help modal.
 - [ ] Show progress, e.g. `12 / 240` with keep/delete counts.

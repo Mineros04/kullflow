@@ -33,6 +33,9 @@ async function voteImage(action: ImageAction) {
 
     if (imageIdx.value < imageCount - 1) {
       imageIdx.value++;
+
+      imageLoading.value = true;
+      imageFailed.value = false;
     }
   } catch (err) {
     error(
