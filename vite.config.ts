@@ -1,8 +1,9 @@
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import tailwindcss from "@tailwindcss/vite";
-import path from "node:path";
 import vueRouter from "vue-router/vite";
+
+import tailwindcss from "@tailwindcss/vite";
+import vue from "@vitejs/plugin-vue";
+import path from "node:path";
+import { defineConfig } from "vite";
 
 const host = process.env.TAURI_DEV_HOST;
 
