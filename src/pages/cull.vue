@@ -42,6 +42,13 @@ function onImageError() {
   error(`Failed to load image at index ${imageIdx.value}`);
 }
 
+async function setStatus(index: number, status: CullState) {
+  await invoke("set_image_status", { index, status });
+  votes.value[index] = status;
+
+  debug(`Set image ${index} to "${status}"`);
+}
+
 async function voteImage(status: CullState) {
   if (!allowVote.value) {
     return;
@@ -49,10 +56,7 @@ async function voteImage(status: CullState) {
   allowVote.value = false;
 
   try {
-    await invoke("set_image_status", { index: imageIdx.value, status });
-    debug(`Set image ${imageIdx.value} to "${status}"`);
-
-    votes.value[imageIdx.value] = status;
+    await setStatus(imageIdx.value, status);
 
     if (imageIdx.value < imageCount - 1) {
       imageIdx.value++;
