@@ -227,7 +227,7 @@ onKeyStroke(
   </output>
 
   <!-- Actions dock -->
-  <div class="fixed bottom-8 left-8" v-if="imageCount > 0">
+  <div v-if="imageCount > 0" class="fixed bottom-8 left-8">
     <div
       class="bg-base-100/20 d-pad-grid grid rounded-full p-4 backdrop-blur-md"
     >
@@ -238,26 +238,26 @@ onKeyStroke(
           'opacity-60': currentVote === CullState.Delete
         }"
         :aria-pressed="currentVote === CullState.Keep"
-        @click="voteImage(CullState.Keep)"
         aria-label="Keep"
+        @click="voteImage(CullState.Keep)"
       >
         <icon icon="mdi:arrow-up-bold" class="text-2xl" />
       </button>
 
       <button
         class="btn btn-circle btn-lg d-pad-left bg-base-content/15 hover:bg-base-content/25 border-base-content/20 ring-base-content ring-offset-base-100 border ring-0 focus-visible:ring-2 focus-visible:ring-offset-2"
-        @click="showPrev"
         :disabled="imageIdx === 0"
         aria-label="Show previous image"
+        @click="showPrev"
       >
         <icon icon="mdi:arrow-left-bold" class="text-2xl" />
       </button>
 
       <button
         class="btn btn-circle btn-lg d-pad-right bg-base-content/15 hover:bg-base-content/25 border-base-content/20 ring-base-content ring-offset-base-100 border ring-0 focus-visible:ring-2 focus-visible:ring-offset-2"
-        @click="showNext"
         :disabled="imageIdx >= imageCount - 1"
         aria-label="Show next image"
+        @click="showNext"
       >
         <icon icon="mdi:arrow-right-bold" class="text-2xl" />
       </button>
@@ -269,8 +269,8 @@ onKeyStroke(
           'opacity-60': currentVote === CullState.Keep
         }"
         :aria-pressed="currentVote === CullState.Delete"
-        @click="voteImage(CullState.Delete)"
         aria-label="Delete"
+        @click="voteImage(CullState.Delete)"
       >
         <icon icon="mdi:arrow-down-bold" class="text-2xl" />
       </button>
