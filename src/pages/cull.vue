@@ -70,7 +70,9 @@ async function voteImage(status: CullState) {
       imageIdx.value++;
     }
   } catch (err) {
-    error(`Failed to set image ${imageIdx.value} to "${status}": ${err}`);
+    error(
+      `Failed to set image ${imageIdx.value} to "${status}": ${String(err)}`
+    );
     createToast({ message: "Failed to vote for image.", type: "error" });
   } finally {
     allowVote.value = true;
@@ -130,7 +132,7 @@ async function undo() {
     votes.value[res.index] = res.status;
     debug(`Undid image ${res.index} back to "${res.status}"`);
   } catch (err) {
-    error(`Failed to undo: ${err}`);
+    error(`Failed to undo: ${String(err)}`);
     createToast({ message: "Failed to undo the last vote.", type: "error" });
   } finally {
     allowVote.value = true;
