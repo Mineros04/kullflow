@@ -39,7 +39,7 @@ async function selectDirectory() {
     return;
   }
 
-  router.push({
+  void router.push({
     path: "/cull",
     state: { imageCount }
   });
