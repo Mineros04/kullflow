@@ -42,6 +42,19 @@ export default defineConfig([
   {
     rules: {
       "@typescript-eslint/consistent-type-imports": "error",
+      // Log calls are fire-and-forget IPC messages, so awaiting them is pointless.
+      "@typescript-eslint/no-floating-promises": [
+        "error",
+        {
+          allowForKnownSafeCalls: [
+            {
+              from: "package",
+              package: "@tauri-apps/plugin-log",
+              name: ["error", "warn", "info", "debug", "trace"]
+            }
+          ]
+        }
+      ],
       "@typescript-eslint/restrict-template-expressions": [
         "error",
         { allowNumber: true }
