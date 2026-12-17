@@ -11,7 +11,8 @@ import { CullState, UndoResult } from "@/lib/types";
 
 const { createToast } = useToast();
 
-const imageCount = (history.state.imageCount as number) ?? 0;
+const imageCount =
+  (history.state as { imageCount?: number } | null)?.imageCount ?? 0;
 const helpModal = useTemplateRef("helpModal");
 
 const imageIdx = ref(0);
@@ -28,7 +29,9 @@ const imageUrl = computed(() =>
 
 const allowVote = ref(true);
 
-const votes = ref<CullState[]>(Array(imageCount).fill(CullState.Pending));
+const votes = ref<CullState[]>(
+  new Array<CullState>(imageCount).fill(CullState.Pending)
+);
 const keepCount = computed(
   () => votes.value.filter(v => v === CullState.Keep).length
 );
