@@ -77,7 +77,7 @@ async function voteImage(status: CullState) {
   }
 }
 
-onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
+onKeyStroke(["ArrowUp", "ArrowDown"], e => {
   e.preventDefault();
 
   if (helpModal.value?.open || e.repeat) {
@@ -85,7 +85,8 @@ onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
   }
 
   const status = e.key === "ArrowUp" ? CullState.Keep : CullState.Delete;
-  await voteImage(status);
+  // No await needed, as voteImage() handles its own errors.
+  void voteImage(status);
 });
 
 onKeyStroke(["ArrowLeft", "ArrowRight"], e => {
