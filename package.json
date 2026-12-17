@@ -9,6 +9,10 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "typecheck": "vue-tsc --noEmit",
     "tauri": "tauri"
   },
   "dependencies": {

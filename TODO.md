@@ -39,7 +39,7 @@ Ordered by what to tackle first. Finish the core culling loop before polish, and
 ## 5. Quality & tooling
 
 - [ ] Rust unit tests for `init_images` (filtering, sorting, non-UTF-8 names) and `vote_image` (bounds).
-- [ ] Add `lint` / `format` / `typecheck` scripts to `package.json`.
+- [x] Add `lint` / `format` / `typecheck` scripts to `package.json`.
 - [ ] GitHub Actions CI: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `pnpm lint`, `pnpm build`.
 - [ ] Release workflow (`tauri-action`) that builds Windows/Linux artifacts, which also takes care of the README's "no binary release".
 

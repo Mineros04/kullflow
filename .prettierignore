@@ -10,3 +10,7 @@ coverage
 node_modules
 public
 src-tauri
+
+# Ignore generated:
+pnpm-lock.yaml
+typed-router.d.ts
