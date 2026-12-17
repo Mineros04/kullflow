@@ -35,6 +35,7 @@ const keepCount = computed(
 const deleteCount = computed(
   () => votes.value.filter(v => v === CullState.Delete).length
 );
+const currentVote = computed(() => votes.value[imageIdx.value]);
 
 function onImageError() {
   imageLoading.value = false;
@@ -56,7 +57,10 @@ async function voteImage(status: CullState) {
   allowVote.value = false;
 
   try {
-    await setStatus(imageIdx.value, status);
+    // Only save the vote if it changed.
+    if (votes.value[imageIdx.value] !== status) {
+      await setStatus(imageIdx.value, status);
+    }
 
     if (imageIdx.value < imageCount - 1) {
       imageIdx.value++;
@@ -166,6 +170,11 @@ onKeyStroke(
         :src="imageUrl"
         alt="Current image for culling"
         class="max-h-screen max-w-full object-contain"
+        :class="{
+          'outline-4 -outline-offset-4': currentVote !== CullState.Pending,
+          'outline-success!': currentVote === CullState.Keep,
+          'outline-error!': currentVote === CullState.Delete
+        }"
         @load="imageLoading = false"
         @error="onImageError"
       />
@@ -216,7 +225,12 @@ onKeyStroke(
       class="bg-base-100/20 d-pad-grid grid rounded-full p-4 backdrop-blur-md"
     >
       <button
-        class="btn btn-circle btn-success btn-lg d-pad-up ring-success ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
+        class="btn btn-circle btn-success btn-lg d-pad-up ring-success ring-offset-base-100 ring-0 focus-visible:ring-2 focus-visible:ring-offset-2"
+        :class="{
+          'ring-2 ring-offset-2': currentVote === CullState.Keep,
+          'opacity-60': currentVote === CullState.Delete
+        }"
+        :aria-pressed="currentVote === CullState.Keep"
         @click="voteImage(CullState.Keep)"
         aria-label="Keep"
       >
@@ -224,7 +238,7 @@ onKeyStroke(
       </button>
 
       <button
-        class="btn btn-circle btn-lg d-pad-left bg-base-content/15 hover:bg-base-content/25 border-base-content/20 ring-base-content ring-offset-base-100 border ring-0 focus:ring-2 focus:ring-offset-2"
+        class="btn btn-circle btn-lg d-pad-left bg-base-content/15 hover:bg-base-content/25 border-base-content/20 ring-base-content ring-offset-base-100 border ring-0 focus-visible:ring-2 focus-visible:ring-offset-2"
         @click="showPrev"
         :disabled="imageIdx === 0"
         aria-label="Show previous image"
@@ -233,7 +247,7 @@ onKeyStroke(
       </button>
 
       <button
-        class="btn btn-circle btn-lg d-pad-right bg-base-content/15 hover:bg-base-content/25 border-base-content/20 ring-base-content ring-offset-base-100 border ring-0 focus:ring-2 focus:ring-offset-2"
+        class="btn btn-circle btn-lg d-pad-right bg-base-content/15 hover:bg-base-content/25 border-base-content/20 ring-base-content ring-offset-base-100 border ring-0 focus-visible:ring-2 focus-visible:ring-offset-2"
         @click="showNext"
         :disabled="imageIdx >= imageCount - 1"
         aria-label="Show next image"
@@ -242,7 +256,12 @@ onKeyStroke(
       </button>
 
       <button
-        class="btn btn-circle btn-error btn-lg d-pad-down ring-error ring-offset-base-100 ring-0 focus:ring-2 focus:ring-offset-2"
+        class="btn btn-circle btn-error btn-lg d-pad-down ring-error ring-offset-base-100 ring-0 focus-visible:ring-2 focus-visible:ring-offset-2"
+        :class="{
+          'ring-2 ring-offset-2': currentVote === CullState.Delete,
+          'opacity-60': currentVote === CullState.Keep
+        }"
+        :aria-pressed="currentVote === CullState.Delete"
         @click="voteImage(CullState.Delete)"
         aria-label="Delete"
       >
