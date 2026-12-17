@@ -156,7 +156,7 @@ onKeyStroke(
     }
 
     // No await needed, as undo() handles its own errors.
-    undo();
+    void undo();
   }
 );
 </script>
