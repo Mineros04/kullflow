@@ -29,7 +29,9 @@ export function useToast() {
     }
 
     const id = nextId++;
-    const timeout = setTimeout(() => destroyToast(id), duration);
+    const timeout = setTimeout(() => {
+      destroyToast(id);
+    }, duration);
 
     toasts.value.push({
       id,
