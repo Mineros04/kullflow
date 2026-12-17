@@ -17,6 +17,12 @@ pub enum CullState {
     Delete
 }
 
+#[derive(Serialize)]
+struct UndoResult {
+    index: usize,
+    status: CullState
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImageInfo {
     pub basename: String,
@@ -178,6 +184,24 @@ fn set_image_status<R: Runtime>(
     Ok(())
 }
 
+#[tauri::command]
+fn undo<R: Runtime>(app: tauri::AppHandle<R>) -> Result<Option<UndoResult>, String> {
+    let state = app.state::<AppState>();
+    let mut session = state.session.lock().unwrap();
+
+    let Some(session) = session.as_mut() else {
+        return Err("No session is open".into());
+    };
+
+    let Some((index, previous)) = session.history.pop() else {
+        return Ok(None);
+    };
+
+    session.images[index].status = previous;
+
+    Ok(Some(UndoResult { index, status: previous }))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if let Err(e) = tauri::Builder::default()
@@ -204,7 +228,7 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![init_images, set_image_status])
+        .invoke_handler(tauri::generate_handler![init_images, set_image_status, undo])
         .run(tauri::generate_context!())
     {
         error!("Failed to start KullFlow: {e}");
