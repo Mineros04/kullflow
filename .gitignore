@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 
 NUL*
+# TypeScript incremental build info
+*.tsbuildinfo
