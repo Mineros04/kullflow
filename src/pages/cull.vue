@@ -7,7 +7,8 @@ import { debug, error } from "@tauri-apps/plugin-log";
 import { onKeyStroke } from "@vueuse/core";
 
 import { useToast } from "@/lib/toast";
-import { CullState, UndoResult } from "@/lib/types";
+import type { UndoResult } from "@/lib/types";
+import { CullState } from "@/lib/types";
 
 const { createToast } = useToast();
 
