@@ -16,7 +16,8 @@ Ordered by what to tackle first. Finish the core culling loop before polish, and
 - [x] Ignore votes while one is in flight, so holding an arrow key can't skip or double-vote.
 - [x] Add prev/next navigation without voting (← / →), and update the help modal.
 - [x] Show progress, e.g. `12 / 240` with keep/delete counts.
-- [ ] Undo the last vote (e.g. `Ctrl+Z` / `Backspace`): step back and reset to `Pending`.
+- [ ] Undo the last vote (e.g. `Ctrl+Z` / `Backspace`): step back and set to previous state.
+- [ ] Show the current image's vote: mark the matching dock button as selected (not disabled) and show the status in the progress pill. Re-voting the same status skips the backend call and just advances.
 - [ ] Get the session from the backend with a `get_session` command (dir, images, statuses) rather than `history.state.imageCount`. History state is lost on reload/HMR and only carries the count.
 
 ## 3. Applying deletions (make it safe)
