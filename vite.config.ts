@@ -7,7 +7,7 @@ import vueRouter from "vue-router/vite";
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
-export default defineConfig(async () => ({
+export default defineConfig({
   plugins: [vueRouter(), vue(), tailwindcss()],
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
@@ -18,8 +18,8 @@ export default defineConfig(async () => ({
   server: {
     port: 1420,
     strictPort: true,
-    host: host || false,
-    hmr: host
+    host: host ?? false,
+    ws: host
       ? {
           protocol: "ws",
           host,
@@ -36,4 +36,4 @@ export default defineConfig(async () => ({
       "@": path.resolve(import.meta.dirname, "./src")
     }
   }
-}));
+});
