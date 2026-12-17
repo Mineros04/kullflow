@@ -3,3 +3,8 @@ export enum CullState {
   Keep = "keep",
   Delete = "delete"
 }
+
+export interface UndoResult {
+  index: number;
+  status: CullState;
+}

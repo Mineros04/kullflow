@@ -7,7 +7,7 @@ import { debug, error } from "@tauri-apps/plugin-log";
 import { onKeyStroke } from "@vueuse/core";
 
 import { useToast } from "@/lib/toast";
-import { CullState } from "@/lib/types";
+import { CullState, UndoResult } from "@/lib/types";
 
 const { createToast } = useToast();
 
@@ -72,11 +72,7 @@ async function voteImage(status: CullState) {
 onKeyStroke(["ArrowUp", "ArrowDown"], async e => {
   e.preventDefault();
 
-  if (helpModal.value?.open) {
-    return;
-  }
-
-  if (e.repeat) {
+  if (helpModal.value?.open || e.repeat) {
     return;
   }
 
@@ -110,6 +106,48 @@ function showNext() {
     imageIdx.value++;
   }
 }
+
+async function undo() {
+  if (!allowVote.value) return;
+  allowVote.value = false;
+
+  try {
+    const res = await invoke<UndoResult | null>("undo");
+    if (res === null) {
+      return;
+    }
+
+    imageIdx.value = res.index;
+    votes.value[res.index] = res.status;
+    debug(`Undid image ${res.index} back to "${res.status}"`);
+  } catch (err) {
+    error(`Failed to undo: ${err}`);
+    createToast({ message: "Failed to undo the last vote.", type: "error" });
+  } finally {
+    allowVote.value = true;
+  }
+}
+
+// Undo on Ctrl+Z or Backspace.
+onKeyStroke(
+  e => {
+    const isCtrlZ =
+      (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey;
+    const isBackspace = e.key === "Backspace";
+
+    return isCtrlZ || isBackspace;
+  },
+  e => {
+    e.preventDefault();
+
+    if (helpModal.value?.open || e.repeat) {
+      return;
+    }
+
+    // No await needed, as undo() handles its own errors.
+    undo();
+  }
+);
 </script>
 
 <template>
@@ -213,7 +251,7 @@ function showNext() {
     </div>
   </div>
 
-  <!-- Go Back button -->
+  <!-- Tools button -->
   <div class="fab">
     <!-- This MUST be a div, not a button, according to DaisyUI docs. -->
     <div
@@ -225,14 +263,26 @@ function showNext() {
     </div>
 
     <!-- FAB inner buttons -->
+
+    <!-- Undo button -->
+    <button
+      class="btn btn-lg btn-circle bg-base-100 tooltip tooltip-left"
+      data-tip="Undo last vote"
+      @click="undo"
+    >
+      <icon icon="mdi:undo" />
+    </button>
+
+    <!-- Navigate Home -->
     <router-link
       to="/"
       class="btn btn-lg btn-circle bg-base-100 tooltip tooltip-left"
       data-tip="Go Back"
     >
-      <icon icon="mdi:arrow-u-left-top" />
+      <icon icon="mdi:home" />
     </router-link>
 
+    <!-- Help modal -->
     <button
       class="btn btn-lg btn-circle bg-base-100 tooltip tooltip-left"
       data-tip="Help"
@@ -267,6 +317,12 @@ function showNext() {
           <li>
             <kbd class="kbd"><icon icon="mdi:arrow-right-bold" /></kbd>
             &ndash; go to next image
+          </li>
+          <li>
+            <kbd class="kbd">Ctrl + Z</kbd>
+            /
+            <kbd class="kbd"><icon icon="mdi:backspace" /></kbd>
+            &ndash; undo last vote
           </li>
         </ul>
         <p>Alternatively, you can use the buttons in the navigation dock.</p>
