@@ -9,7 +9,7 @@ use tauri_plugin_log::{
     log::{LevelFilter, error, info, warn}
 };
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum CullState {
     Pending,
@@ -26,7 +26,8 @@ pub struct ImageInfo {
 /// The currently opened directory and its images.
 struct Session {
     dir: PathBuf,
-    images: Vec<ImageInfo>
+    images: Vec<ImageInfo>,
+    history: Vec<(usize, CullState)> // (index, previous state)
 }
 
 struct AppState {
@@ -147,7 +148,7 @@ fn init_images<R: Runtime>(app: tauri::AppHandle<R>, dir: PathBuf) -> Result<usi
 
     let state = app.state::<AppState>();
     let images_len = images.len();
-    *state.session.lock().unwrap() = Some(Session { dir, images });
+    *state.session.lock().unwrap() = Some(Session { dir, images, history: Vec::new() });
 
     info!("Initialized app state with {images_len} images");
 
@@ -163,10 +164,15 @@ fn set_image_status<R: Runtime>(
     let state = app.state::<AppState>();
     let mut session = state.session.lock().unwrap();
 
-    if let Some(image) = session.as_mut().and_then(|s| s.images.get_mut(index)) {
-        image.status = status;
-    } else {
+    let Some(session) = session.as_mut().filter(|s| index < s.images.len()) else {
         return Err("Image index out of bounds".into());
+    };
+
+    let image = &mut session.images[index];
+
+    if image.status != status {
+        let previous = std::mem::replace(&mut image.status, status);
+        session.history.push((index, previous));
     }
 
     Ok(())
