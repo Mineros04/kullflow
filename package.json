@@ -31,7 +31,6 @@
     "@eslint/js": "^10.0.1",
     "@iconify/vue": "^5.0.6",
     "@tauri-apps/cli": "^2.13.1",
-    "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",
     "eslint": "^10.17.0",
