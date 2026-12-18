@@ -31,7 +31,7 @@ Ordered by what to tackle first. Finish the core culling loop before polish, and
 
 - [ ] Set a real CSP in `tauri.conf.json` (currently `null`). Allow `self`, the `image:` protocol, and the asset/font sources.
 - [ ] Image protocol: drop `Access-Control-Allow-Origin: *` unless it's actually needed, and make the headers consistent across responses (the 404 branches differ).
-- [ ] Move the window-title update out of the protocol handler, which runs on every image fetch, including preloads. Have the frontend set it when the index changes instead.
+- [x] Move the window-title update out of the protocol handler, which runs on every image fetch, including preloads. Have the frontend set it when the index changes instead.
 - [ ] Preload the next one or two images so stepping through stays fast with large files.
 - [ ] Handle formats the webview can't decode (e.g. RAW, HEIC on some platforms). Filter them out on scan or show a clear placeholder.
 - [ ] Consider persisting votes per directory, so a long session survives a crash or restart.
