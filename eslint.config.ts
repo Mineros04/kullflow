@@ -4,6 +4,7 @@ import pluginVue from "eslint-plugin-vue";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
 
 export default defineConfig([
   globalIgnores(["dist/", "src-tauri/", "typed-router.d.ts"]),
@@ -61,6 +62,19 @@ export default defineConfig([
       ],
       "@typescript-eslint/switch-exhaustiveness-check": "error",
       eqeqeq: ["error", "smart"]
+    }
+  },
+
+  {
+    plugins: { "simple-import-sort": simpleImportSort },
+    rules: {
+      "simple-import-sort/imports": [
+        "error",
+        {
+          groups: [["^\\u0000"], ["^vue"], ["^@?\\w"], ["^@/"], ["^\\."]]
+        }
+      ],
+      "simple-import-sort/exports": "error"
     }
   },
 
