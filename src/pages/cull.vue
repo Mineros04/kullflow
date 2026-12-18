@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  ref,
+  useTemplateRef,
+  watch
+} from "vue";
 import { useRouter } from "vue-router";
 
 import { Icon } from "@iconify/vue";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import { debug, error } from "@tauri-apps/plugin-log";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { debug, error, warn } from "@tauri-apps/plugin-log";
 import { onKeyStroke } from "@vueuse/core";
 
 import { useToast } from "@/lib/toast";
@@ -24,6 +32,27 @@ const imageIdx = ref(0);
 watch(imageIdx, () => {
   imageLoading.value = true;
   imageFailed.value = false;
+});
+
+const appWindow = getCurrentWindow();
+
+function setWindowTitle(title: string) {
+  appWindow.setTitle(title).catch((err: unknown) => {
+    warn(`Failed to set window title: ${String(err)}`);
+  });
+}
+
+const currentImage = computed<ImageInfo | undefined>(
+  () => images.value[imageIdx.value]
+);
+
+// Fires when the index changes and when the session first loads.
+watch(currentImage, img => {
+  setWindowTitle(img ? `KullFlow - ${img.basename}` : "KullFlow");
+});
+
+onUnmounted(() => {
+  setWindowTitle("KullFlow");
 });
 
 const imageLoading = ref(true);

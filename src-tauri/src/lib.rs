@@ -6,7 +6,7 @@ use tauri::{
 };
 use tauri_plugin_log::{
     RotationStrategy, Target, TargetKind,
-    log::{LevelFilter, error, info, warn}
+    log::{LevelFilter, error, info}
 };
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
@@ -80,7 +80,7 @@ fn generate_image_response<R: Runtime>(
 
     let state = app.state::<AppState>();
 
-    let (path, basename) = {
+    let path = {
         let session = state.session.lock().unwrap();
         let Some((dir, image)) =
             session.as_ref().and_then(|s| Some((&s.dir, s.images.get(index)?)))
@@ -91,20 +91,11 @@ fn generate_image_response<R: Runtime>(
                 .body(b"Image index out of bounds".to_vec())
                 .unwrap();
         };
-        (dir.join(&image.basename), image.basename.clone())
+        dir.join(&image.basename)
     };
 
     match std::fs::read(&path) {
         Ok(bytes) => {
-            // Update window title to the currently open image.
-            if let Some(window) = app.get_webview_window("main") {
-                let title = format!("KullFlow - {basename}");
-
-                if let Err(e) = window.set_title(&title) {
-                    warn!("Failed to update window title on image load: {e}");
-                }
-            }
-
             Response::builder()
                 .status(StatusCode::OK)
                 .header(
