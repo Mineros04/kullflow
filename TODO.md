@@ -18,7 +18,7 @@ Ordered by what to tackle first. Finish the core culling loop before polish, and
 - [x] Show progress, e.g. `12 / 240` with keep/delete counts.
 - [x] Undo the last vote (e.g. `Ctrl+Z` / `Backspace`): step back and set to previous state.
 - [x] Show the current image's vote: mark the matching dock button as selected (not disabled) and show the status as a border around the image. Re-voting the same status skips the backend call and just advances.
-- [ ] Get the session from the backend with a `get_session` command (dir, images, statuses) rather than `history.state.imageCount`. History state is lost on reload/HMR and only carries the count.
+- [x] Get the session from the backend with a `get_session` command (dir, images, statuses) rather than `history.state.imageCount`. History state is lost on reload/HMR and only carries the count.
 
 ## 3. Applying deletions (make it safe)
 

@@ -1,19 +1,23 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from "vue";
+import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
 
 import { Icon } from "@iconify/vue";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { debug, error } from "@tauri-apps/plugin-log";
 import { onKeyStroke } from "@vueuse/core";
+import { useRouter } from "vue-router";
 
 import { useToast } from "@/lib/toast";
-import type { UndoResult } from "@/lib/types";
+import type { ImageInfo, SessionInfo, UndoResult } from "@/lib/types";
 import { CullState } from "@/lib/types";
 
+const router = useRouter();
 const { createToast } = useToast();
 
-const imageCount =
-  (history.state as { imageCount?: number } | null)?.imageCount ?? 0;
+const sessionLoading = ref(true);
+const images = ref<ImageInfo[]>([]);
+const imageCount = computed(() => images.value.length);
+
 const helpModal = useTemplateRef("helpModal");
 
 const imageIdx = ref(0);
@@ -30,9 +34,35 @@ const imageUrl = computed(() =>
 
 const allowVote = ref(true);
 
-const votes = ref<CullState[]>(
-  new Array<CullState>(imageCount).fill(CullState.Pending)
-);
+const votes = ref<CullState[]>([]);
+
+onMounted(async () => {
+  try {
+    const session = await invoke<SessionInfo | null>("get_session");
+    if (session === null) {
+      await router.replace("/");
+      return;
+    }
+
+    images.value = session.images;
+    votes.value = session.images.map(img => img.status);
+
+    // Resume where the user left off.
+    const firstPending = votes.value.indexOf(CullState.Pending);
+    imageIdx.value = firstPending === -1 ? 0 : firstPending;
+  } catch (err) {
+    error(`Failed to load session: ${String(err)}`);
+    createToast({
+      message: "Failed to load the session.",
+      type: "error"
+    });
+
+    await router.replace("/");
+  } finally {
+    sessionLoading.value = false;
+  }
+});
+
 const keepCount = computed(
   () => votes.value.filter(v => v === CullState.Keep).length
 );
@@ -66,7 +96,7 @@ async function voteImage(status: CullState) {
       await setStatus(imageIdx.value, status);
     }
 
-    if (imageIdx.value < imageCount - 1) {
+    if (imageIdx.value < imageCount.value - 1) {
       imageIdx.value++;
     }
   } catch (err) {
@@ -113,7 +143,7 @@ function showPrev() {
 }
 
 function showNext() {
-  if (allowVote.value && imageIdx.value < imageCount - 1) {
+  if (allowVote.value && imageIdx.value < imageCount.value - 1) {
     imageIdx.value++;
   }
 }
@@ -171,7 +201,14 @@ onKeyStroke(
 
   <!-- The webview decodes the original image; CSS fits it within the viewport. -->
   <div class="grid h-screen w-screen place-items-center">
-    <template v-if="imageCount > 0">
+    <p v-if="sessionLoading">
+      <span
+        class="loading loading-spinner loading-md"
+        aria-hidden="true"
+      ></span>
+      <span class="text-lg">Fetching images...</span>
+    </p>
+    <template v-else-if="imageCount > 0">
       <img
         v-show="!imageLoading && !imageFailed"
         :src="imageUrl"

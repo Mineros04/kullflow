@@ -27,7 +27,10 @@ async function selectDirectory() {
   try {
     imageCount = await invoke<number>("init_images", { dir });
   } catch {
-    createToast({ message: "Failed to open directory.", type: "error" });
+    createToast({
+      message: "Failed to open directory.",
+      type: "error"
+    });
     return;
   }
 
@@ -39,10 +42,7 @@ async function selectDirectory() {
     return;
   }
 
-  void router.push({
-    path: "/cull",
-    state: { imageCount }
-  });
+  void router.push({ path: "/cull" });
 }
 </script>
 
