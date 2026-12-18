@@ -36,10 +36,30 @@ struct Session {
     history: Vec<(usize, CullState)> // (index, previous state)
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SessionInfo {
+    dir: PathBuf,
+    images: Vec<ImageInfo>,
+    can_undo: bool // for undo button disabling
+}
+
 struct AppState {
     /// Replaced as a whole whenever a new directory is chosen, so the directory
     /// and its images are always read consistently. `None` until then.
     session: Mutex<Option<Session>>
+}
+
+#[tauri::command]
+fn get_session<R: Runtime>(app: tauri::AppHandle<R>) -> Option<SessionInfo> {
+    let state = app.state::<AppState>();
+    let session = state.session.lock().unwrap();
+
+    session.as_ref().map(|s| SessionInfo {
+        dir: s.dir.clone(),
+        images: s.images.clone(),
+        can_undo: !s.history.is_empty()
+    })
 }
 
 fn generate_image_response<R: Runtime>(
@@ -228,7 +248,7 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![init_images, set_image_status, undo])
+        .invoke_handler(tauri::generate_handler![get_session, init_images, set_image_status, undo])
         .run(tauri::generate_context!())
     {
         error!("Failed to start KullFlow: {e}");
