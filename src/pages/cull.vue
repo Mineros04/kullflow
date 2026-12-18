@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
+import { useRouter } from "vue-router";
 
 import { Icon } from "@iconify/vue";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { debug, error } from "@tauri-apps/plugin-log";
 import { onKeyStroke } from "@vueuse/core";
-import { useRouter } from "vue-router";
 
 import { useToast } from "@/lib/toast";
 import type { ImageInfo, SessionInfo, UndoResult } from "@/lib/types";

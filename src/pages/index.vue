@@ -4,8 +4,9 @@ import { useRouter } from "vue-router";
 import { Icon } from "@iconify/vue";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { useToast } from "@/lib/toast";
 import { debug } from "@tauri-apps/plugin-log";
+
+import { useToast } from "@/lib/toast";
 
 const router = useRouter();
 const { createToast } = useToast();

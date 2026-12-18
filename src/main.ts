@@ -1,17 +1,17 @@
-import { createApp } from "vue";
-// Routing
-import { createRouter, createWebHashHistory } from "vue-router";
-import { handleHotUpdate, routes } from "vue-router/auto-routes";
-
 // Fonts
 import "@fontsource/poppins/400";
 import "@fontsource/poppins/600";
 import "@fontsource/poppins/700";
 import "@fontsource/poppins/900";
-
-import App from "./App.vue";
 // Styles
 import "./style.css";
+
+import { createApp } from "vue";
+// Routing
+import { createRouter, createWebHashHistory } from "vue-router";
+import { handleHotUpdate, routes } from "vue-router/auto-routes";
+
+import App from "./App.vue";
 
 // Automatic routing.
 const router = createRouter({
